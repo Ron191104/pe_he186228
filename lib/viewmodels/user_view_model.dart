@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/user.dart';
-import '../repositories/in_memory_user_repository.dart';
+import '../repositories/sqlite_user_repository.dart';
 import '../repositories/user_repository.dart';
 
 class UserState {
@@ -44,45 +44,33 @@ class UserViewModel extends StateNotifier<UserState> {
     required String email,
     required String avatar,
   }) async {
-    final newId = state.items.isEmpty
-        ? 1
-        : state.items.map((e) => e.id).reduce((a, b) => a > b ? a : b) + 1;
-
     final user = UserModel(
-      id: newId,
+      id: 0, // ID này sẽ được SQLite tự động thay thế
       fullName: fullName,
       email: email,
       avatar: avatar,
     );
 
     await repository.addUser(user);
-
-    state = state.copyWith(
-      items: [...state.items, user],
-    );
+    await loadUsers(); // Tải lại danh sách từ DB để đồng bộ dữ liệu
   }
 
   Future<void> updateUser(UserModel user) async {
     await repository.updateUser(user);
-
-    state = state.copyWith(
-      items: state.items
-          .map((e) => e.id == user.id ? user : e)
-          .toList(),
-    );
+    await loadUsers();
   }
 
   Future<void> deleteUser(int id) async {
     await repository.deleteUser(id);
-
-    state = state.copyWith(
-      items: state.items.where((e) => e.id != id).toList(),
-    );
+    await loadUsers();
   }
 }
 
-final userRepositoryProvider = Provider<UserRepository>((ref) {
-  return InMemoryUserRepository();
+final userRepositoryProvider =
+Provider<UserRepository>((ref){
+
+  return SqliteUserRepository();
+
 });
 
 final userViewModelProvider =

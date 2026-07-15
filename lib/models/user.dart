@@ -11,6 +11,24 @@ class UserModel {
     required this.avatar,
   });
 
+  factory UserModel.fromMap(Map<String, dynamic> map) {
+    return UserModel(
+      id: map['id'],
+      fullName: map['fullName'],
+      email: map['email'],
+      avatar: map['avatar'] ?? '', // Phòng trường hợp avatar bị null
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'fullName': fullName,
+      'email': email,
+      'avatar': avatar,
+    };
+  }
+
   UserModel copyWith({
     int? id,
     String? fullName,
